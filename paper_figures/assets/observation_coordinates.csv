@@ -1,0 +1,10 @@
+dataset_id,event_name,map_latitude_deg,map_longitude_deg,map_position_role
+2017_20_Khanun,Khanun,20.2415,110.1654,deployment_coordinate
+2018_22_Mangkhut,Mangkhut,20.2415,110.1654,deployment_coordinate
+2019_09_Lekima,Lekima,28.10780,120.99680,deployment_coordinate
+2020_04_Hagupit,Hagupit,27.8,121.1,rounded_deployment_coordinate
+2020_07_Higos,Higos,22.3038,113.0634,deployment_coordinate
+2022_09_Maon,Ma-on,22.80807,113.61808,deployment_coordinate
+2022_12_Muifa,Muifa,30.0095,121.8666,locality_reference
+2024_13_Bebinca,Bebinca,30.925,121.463,locality_reference
+2024_21_Kongrey,Kong-rey,31.04728,121.3933,deployment_coordinate

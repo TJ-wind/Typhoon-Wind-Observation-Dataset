@@ -25,16 +25,17 @@ if ismember(1, figureNumbers)
     f = newFigure(18, 17.6);
     ax = axes(f, 'Position', [1/18 7.75/17.6 16.35/18 (16.35*64/114)/17.6]);
     drawMap(ax, [70 184 -8 56], [80 100 120 140 160 180], [0 20 40], parts, relief);
-    panelTitle(ax, '(a) Complete typhoon tracks');
-    handles = drawTracks(ax, tracks, [1720 1822 1909 2004 2007 2209 2212 2421]);
+    panelTitle(ax, '(a) Cyclone tracks');
+    handles = drawTracks(ax, tracks, [1720 1822 1909 2004 2007 2209 2212 2413 2421]);
     drawSites(ax, sites, true);
     rectangle(ax, 'Position', [108.5 19.3 6.7 5.2], 'LineStyle', '--', 'LineWidth', .65);
     rectangle(ax, 'Position', [117 26 8 6.3], 'LineStyle', '--', 'LineWidth', .65);
     text(ax, 107.7, 25.5, 'b'); text(ax, 116.2, 33.3, 'c');
     names = {'Khanun (2017)','Mangkhut (2018)','Lekima (2019)','Hagupit (2020)', ...
-        'Higos (2020)','Ma-on (2022)','Muifa (2022)','Kong-rey (2024)'};
+        'Higos (2020)','Ma-on (2022)','Muifa (2022)','Bebinca (2024)','Kong-rey (2024)'};
     lg = legend(ax, handles, names, 'NumColumns', 2, 'Location', 'southwest', 'Box', 'off');
     lg.Color = 'white'; lg.FontSize = 8; lg.FontName = 'Microsoft YaHei';
+    lg.ItemTokenSize = [16,9];
     ax = axes(f, 'Position', [1/18 .95/17.6 7/18 (7*5.2/6.7)/17.6]);
     drawMap(ax, [108.5 115.2 19.3 24.5], [110 112 114], [20 22 24], parts, relief);
     panelTitle(ax, '(b) Southern coast'); drawTracks(ax, tracks, [1720 1822 2007 2209]); drawSites(ax, sites, false);
@@ -42,11 +43,12 @@ if ismember(1, figureNumbers)
     siteLabel(ax, sites, 'Higos', [108.75 22.7], 'Higos'); siteLabel(ax, sites, 'Ma-on', [111.2 24.0], 'Ma-on');
     ax = axes(f, 'Position', [10.35/18 .95/17.6 7/18 (7*6.3/8)/17.6]);
     drawMap(ax, [117 125 26 32.3], [118 120 122 124], [26 28 30 32], parts, relief);
-    panelTitle(ax, '(c) Eastern coast'); drawTracks(ax, tracks, [1909 2004 2212 2421]); drawSites(ax, sites, false);
-    for item = {'Kong-rey',31.3; 'Muifa',30.0; 'Lekima',28.6; 'Hagupit',27.15}'
+    panelTitle(ax, '(c) Eastern coast'); drawTracks(ax, tracks, [1909 2004 2212 2413 2421]);
+    for item = {'Kong-rey',31.78; 'Bebinca',30.85; 'Muifa',29.95; 'Lekima',28.6; 'Hagupit',27.15}'
         siteLabel(ax, sites, item{1}, [117.25 item{2}], item{1});
     end
-    labelBox(f, [.28 .005 .6 .025], 'Circles: observation coordinates; diamonds: rounded field coordinates', 8, 'normal');
+    drawSites(ax, sites, false);
+    labelBox(f, [.397 .008 .40 .027], '●  Observation location', 8, 'normal');
     saveFigure(f, outputFolder, 'china_typhoon_map');
 end
 
@@ -69,27 +71,38 @@ if ismember(2, figureNumbers)
     saveFigure(f, outputFolder, 'fig00_lidar_combined');
 end
 
-%% 3-4. Wind-speed histories for the eight events.
+%% 3-4. Wind-speed histories for the nine events.
 if any(ismember([3 4], figureNumbers))
     eventIndices = [];
     if ismember(3,figureNumbers), eventIndices=[eventIndices 1:4]; end
-    if ismember(4,figureNumbers), eventIndices=[eventIndices 5:8]; end
+    if ismember(4,figureNumbers), eventIndices=[eventIndices 5:9]; end
     H = observationHistories(dataFolder,eventIndices);
-    events = {'khanun','mangkhut','lekima','hagupit','higos','maon','muifa','kongrey'};
-    labels = {'Khanun 2017','Mangkhut 2018','Lekima 2019','Hagupit 2020','Higos 2020','Ma-on 2022','Muifa 2022','Kong-rey 2024'};
+    events = {'khanun','mangkhut','lekima','hagupit','higos','maon','muifa','bebinca','kongrey'};
+    labels = {'Khanun 2017','Mangkhut 2018','Lekima 2019','Hagupit 2020','Higos 2020','Ma-on 2022','Muifa 2022','Bebinca 2024','Kong-rey 2024'};
     for group = 1:2
         if ~ismember(group+2,figureNumbers), continue; end
-        f = newFigure(18, 12);
-        for j = 1:4
-            k = (group-1)*4+j; T = H(H.event == events{k}, :);
-            ax = axes(f, 'Position', [.10+mod(j-1,2)*.49 .64-floor((j-1)/2)*.48 .38 .26]); hold(ax,'on');
+        panelCount = 4 + (group == 2);
+        pageHeight = 12 + 5.6 * (group == 2);
+        f = newFigure(18, pageHeight);
+        for j = 1:panelCount
+            k = (group-1)*4+j;
+            T = H(H.event == events{k}, :);
+            left = .10 + mod(j-1,2)*.49;
+            width = .38;
+            if j == 5, width = .87; end
+            bottom = (pageHeight - 4.20 - floor((j-1)/2)*5.50) / pageHeight;
+            ax = axes(f, 'Position', [left bottom width 3.05/pageHeight]);
+            hold(ax,'on');
             origin = min(datetime(T.bin_start_recorded, 'InputFormat', 'yyyy-MM-dd HH:mm:ss'));
             targets = [100 300]; if k==5, targets=[100 300 200]; end
             colors = [blue;green;red]; heights=zeros(1,numel(targets));
             for m = 1:numel(targets)
                 R = T(T.target_height_m == targets(m), :);
                 dt = datetime(R.bin_start_recorded, 'InputFormat', 'yyyy-MM-dd HH:mm:ss');
-                [dt,idx] = sort(dt); R=R(idx,:); x=hours(dt+minutes(5)-origin);
+                [dt,idx] = sort(dt); R=R(idx,:);
+                x = hours(dt-origin);
+                % Bebinca stores one instrument profile per 10-minute timestamp.
+                if ~strcmp(events{k},'bebinca'), x = x + 1/12; end
                 style='-'; if m==3, style='--'; end
                 handles(m) = plot(ax,x,R.plot_speed_mps,style,'Color',colors(m,:),'LineWidth',1); %#ok<SAGROW>
                 q=R.open_marker==1; plot(ax,x(q),R.plot_speed_mps(q),'o','MarkerSize',3, ...
@@ -103,7 +116,12 @@ if any(ismember([3 4], figureNumbers))
             upperSpeed=5*ceil(1.05*max(T.plot_speed_mps,[],'omitnan')/5);
             ylim(ax,[0 upperSpeed]);xlim(ax,[0 max(x)+1/12]);
             ypos=.05; if ismember(k,[2 6]),ypos=.90;end
-            text(ax,.025,ypos,sprintf('z ≈ %.1f / %.1f m',heights(1),heights(2)), 'Units','normalized','FontSize',8);
+            levelLabel = sprintf('z = %g / %g m',round(heights(1),1),round(heights(2),1));
+            if k == 5
+                levelLabel = sprintf('z = %.1f / %.1f / %.1f m',heights(1),heights(3),heights(2));
+            end
+            text(ax,.02,ypos,levelLabel,'Units','normalized','FontSize',8, ...
+                'BackgroundColor','w','Margin',.5);
             if j==1
                 legendHandles=handles(1:numel(targets));
             end
@@ -111,7 +129,9 @@ if any(ismember([3 4], figureNumbers))
         if group==1, names={'Near 100 m','Near 300 m'}; stem='fig05_full_records_early';
         else, names={'Near 100 m','Near 300 m','Near 200 m (Higos)'};stem='fig06_full_records_late';end
         lg=legend(legendHandles,names,'Orientation','horizontal','Box','off','FontName','Microsoft YaHei','FontSize',8);
-        lg.Position=[.28 .015 .67 .05];saveFigure(f,outputFolder,stem);
+        lg.Units = 'normalized';
+        lg.Position(1:2) = [(1-lg.Position(3))/2, .04/pageHeight];
+        saveFigure(f,outputFolder,stem);
     end
 end
 
@@ -310,21 +330,34 @@ xticklabels(ax,compose('%g°E',xt));yticklabels(ax,compose('%g°N',yt));
 if ~isempty(xt),grid(ax,'on');ax.GridLineStyle='--';ax.GridColor='k';ax.GridAlpha=.35;end
 end
 function handles=drawTracks(ax,T,ids)
-allIds=[1720 1822 1909 2004 2007 2209 2212 2421];colors=[0 114 178;0 158 115;213 94 0;204 121 167;230 159 0;86 180 233;51 34 136;85 85 85]/255;
-styles={'-','-','-','-','--','--','-.',':'};handles=gobjects(1,numel(ids));
+allIds=[1720 1822 1909 2004 2007 2209 2212 2413 2421];colors=[0 114 178;0 158 115;213 94 0;204 121 167;230 159 0;86 180 233;51 34 136;188 33 46;85 85 85]/255;
+styles={'-','-','-','-','--','--','-.','-',':'};handles=gobjects(1,numel(ids));
 for j=1:numel(ids)
  k=find(allIds==ids(j));R=T(T.jma_id==ids(j),:);
  handles(j)=plot(ax,R.longitude_e,R.latitude_n,'Color',colors(k,:),'LineStyle',styles{k},'LineWidth',1.05,'Marker','.','MarkerSize',2);
  plot(ax,R.longitude_e(1),R.latitude_n(1),'o','MarkerSize',3,'MarkerFaceColor','w','MarkerEdgeColor',colors(k,:));
+ % Arrowheads follow the direction of motion along the JMA best track.
+ for index = 4:10:height(R)-1
+     delta = [R.longitude_e(index+1)-R.longitude_e(index), R.latitude_n(index+1)-R.latitude_n(index)];
+     if norm(delta) == 0, continue; end
+     v = delta/norm(delta);
+     tip = [R.longitude_e(index),R.latitude_n(index)];
+     arrow = diff(ax.XLim)*.012;
+     corners = tip-arrow*v + [-1;1]*(arrow*.4)*[-v(2), v(1)];
+     fill(ax,[tip(1);corners(:,1)],[tip(2);corners(:,2)],colors(k,:), ...
+          'EdgeColor','none','HandleVisibility','off','Clipping','on');
+ end
 end
 end
 function drawSites(ax,S,overview)
-colors=[0 114 178;0 158 115;213 94 0;204 121 167;230 159 0;86 180 233;51 34 136;85 85 85]/255;
-size=5.5;if overview,size=3.5;end
+colors=[0 114 178;0 158 115;213 94 0;204 121 167;230 159 0;86 180 233;51 34 136;188 33 46;85 85 85]/255;
+size=4.7;if overview,size=3.5;end
 for k=1:height(S)
- marker='o';face=colors(k,:);edge=[.2 .2 .2];
- if S.map_position_role(k)=='rounded_deployment_coordinate',marker='d';face='w';edge=colors(k,:);end
- plot(ax,S.map_longitude_deg(k),S.map_latitude_deg(k),marker,'MarkerSize',size,'MarkerFaceColor',face,'MarkerEdgeColor',edge,'LineWidth',.8);
+ if ~isfinite(S.map_longitude_deg(k)) || ~isfinite(S.map_latitude_deg(k)), continue; end
+ markerSize=size;
+ if ~overview && any(strcmp(S.event_name(k),{'Bebinca','Kong-rey'})), markerSize=3.1; end
+ plot(ax,S.map_longitude_deg(k),S.map_latitude_deg(k),'o','MarkerSize',markerSize, ...
+     'MarkerFaceColor',colors(k,:),'MarkerEdgeColor',[.2 .2 .2],'LineWidth',.8);
 end
 end
 function siteLabel(ax,S,event,xy,label)
@@ -377,13 +410,13 @@ function H = observationHistories(dataFolder, eventIndices)
 % Read only the requested events, one file at a time.
 ids = {'2017_20_Khanun','2018_22_Mangkhut','2019_09_Lekima', ...
     '2020_04_Hagupit','2020_07_Higos','2022_09_Maon', ...
-    '2022_12_Muifa','2024_21_Kongrey'};
-names = {'khanun','mangkhut','lekima','hagupit','higos','maon','muifa','kongrey'};
-years = [2017 2018 2019 2020 2020 2022 2022 2024];
+    '2022_12_Muifa','2024_13_Bebinca','2024_21_Kongrey'};
+names = {'khanun','mangkhut','lekima','hagupit','higos','maon','muifa','bebinca','kongrey'};
+years = [2017 2018 2019 2020 2020 2022 2022 2024 2024];
 branches = {'observations/component_profiles','observations/component_profiles', ...
     'observations/reconstructed_unfiltered','observations/reconstructed', ...
     'derived/horizontal_profiles','observations/storm_subset', ...
-    'observations/reconstructed','observations/reconstructed'};
+    'observations/reconstructed','observations/mean_profiles','observations/reconstructed'};
 columns = {'timestamp','height_m','horizontal_wind_speed_mps','wind_status'};
 H = table();
 for eventIndex = reshape(unique(eventIndices, 'stable'), 1, [])
@@ -392,6 +425,7 @@ for eventIndex = reshape(unique(eventIndices, 'stable'), 1, [])
     assert(~isempty(files), 'No observation CSVs found in %s.', folder);
     [~, order] = sort(string({files.folder}) + "/" + string({files.name}));
     files = files(order);
+    nativeProfile = strcmp(names{eventIndex},'bebinca');
     targets = [100 300];
     if eventIndex == 5, targets = [100 200 300]; end
     selected = cell(numel(files), numel(targets));
@@ -418,7 +452,9 @@ for eventIndex = reshape(unique(eventIndices, 'stable'), 1, [])
             speed = D.horizontal_wind_speed_mps(chosen);
             finite = isfinite(speed);
             accepted = finite;
-            if eventIndex > 2, accepted = finite & D.wind_status(chosen) == 1; end
+            if eventIndex > 2 && ~nativeProfile
+                accepted = finite & D.wind_status(chosen) == 1;
+            end
             selected{fileIndex,targetIndex} = [bin(group(chosen)), ...
                 repmat(targetIndex,numel(chosen),1), D.height_m(chosen), speed, finite, accepted];
         end
@@ -444,7 +480,15 @@ for eventIndex = reshape(unique(eventIndices, 'stable'), 1, [])
     fraction = accepted ./ denominator;
     plotSpeed = speed;
     marker = isfinite(speed) & (fraction < .8 | accepted < 5);
-    if eventIndex == 5
+    if nativeProfile
+        % Keep the reported profile values and their gaps. The scan-count
+        % threshold applies to means reconstructed from multiple scans.
+        assert(all(candidate <= 1), 'Duplicate Bebinca profile in a 10-minute interval.');
+        plotSpeed = nan(nRows,1);
+        plotSpeed(row) = S(:,4);
+        actualHeight(row) = S(:,3);
+        marker(:) = false;
+    elseif eventIndex == 5
         plotSpeed(accepted < 5) = NaN;
         marker = isfinite(plotSpeed) & fraction < .8;
         candidate = finite;

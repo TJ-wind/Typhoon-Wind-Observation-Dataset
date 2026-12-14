@@ -15,6 +15,10 @@ filename = fullfile(root, 'data', '2020_04_Hagupit', 'observations', ...
 % Ma-on:    2022_09_Maon / observations / storm_subset / date / hour.csv
 %           The continuous folder contains the longer July-August observations.
 % Muifa:    2022_12_Muifa / observations / reconstructed / date / hour.csv
+% Bebinca:  2024_13_Bebinca / observations / mean_profiles / date / hour.csv
+%           For example, use this path instead of the filename above:
+% filename = fullfile(root, 'data', '2024_13_Bebinca', 'observations', ...
+%     'mean_profiles', '2024-09-16', '2024-09-16_09.csv');
 % Kong-rey: 2024_21_Kongrey / observations / reconstructed / date / hour.csv
 % See each event's README.md for the available dates and an actual file example.
 
